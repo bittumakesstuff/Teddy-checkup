@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8e8eb">
+<title>A Little Check-In ♡</title>
+
+<style>
+:root {
+    --rose: #bd7888;
+    --ink: #76545a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 22px;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(circle at 50% 15%, #fff8f5, #f9e9ed 48%, #f3e1e8);
+}
+
+.card {
+    width: min(100%, 470px);
+    padding: 27px 20px 18px;
+    overflow: hidden;
+    text-align: center;
+    border: 1px solid white;
+    border-radius: 30px;
+    background: rgba(255, 252, 250, .9);
+    box-shadow: 0 18px 55px rgba(135, 83, 95, .13);
+}
+
+h1 {
+    margin: 0;
+    color: #a76576;
+    font-size: clamp(23px, 6vw, 28px);
+    font-weight: normal;
+}
+
+.intro {
+    margin: 8px 0 0;
+    color: #b38a91;
+    font-size: 13px;
+}
+
+.scene {
+    position: relative;
+    height: 390px;
+    margin-top: 7px;
+    overflow: hidden;
+}
+
+.speech {
+    position: absolute;
+    z-index: 5;
+    top: 9px;
+    left: 50%;
+    width: min(88%, 350px);
+    min-height: 76px;
+    padding: 16px 18px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #f4e6e5;
+    border-radius: 22px;
+    background: white;
+    box-shadow: 0 7px 20px rgba(147, 93, 105, .1);
+    color: #79545b;
+    font-size: 15px;
+    line-height: 1.5;
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(.97);
+    transition: opacity .45s ease, transform .45s ease;
+}
+
+.speech::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 17px;
+    height: 17px;
+    background: white;
+    border-right: 1px solid #f4e6e5;
+    border-bottom: 1px solid #f4e6e5;
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.speech.visible {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+.bear-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: -145px;
+    width: min(108%, 430px);
+    height: 430px;
+    transform: translate(-50%, 340px);
+    filter: drop-shadow(0 11px 12px rgba(119, 76, 58, .13));
+}
+
+.scene.started .bear-wrap {
+    animation: pop-up 1.45s cubic-bezier(.2,.85,.25,1) forwards;
+}
+
+@keyframes pop-up {
+    0% {
+        transform: translate(-50%, 340px);
+    }
+    78% {
+        transform: translate(-50%, -9px);
+    }
+    100% {
+        transform: translate(-50%, 0);
+    }
+}
+
+/* Teddy's arm */
+
+#giftArm {
+    transform-box: view-box;
+    transform-origin: 280px 258px;
+    transition: transform .95s cubic-bezier(.2,.8,.25,1);
+}
+
+.scene.giving #giftArm {
+    transform: translate(13px, -15px) rotate(-8deg);
+}
+
+/* Bouquet animation */
+
+#bouquet {
+    opacity: 0;
+    transform: scale(.2) translateY(16px);
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    transition: opacity .45s ease .25s,
+                transform .7s cubic-bezier(.2,.9,.3,1) .25s;
+}
+
+.scene.giving #bouquet {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+.replay {
+    margin-top: 2px;
+    padding: 12px 22px;
+    border: 0;
+    border-radius: 30px;
+    background: var(--rose);
+    color: white;
+    font: 15px Georgia, serif;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.replay:hover {
+    background: #a96678;
+    transform: translateY(-2px);
+}
+
+.replay:focus-visible {
+    outline: 3px solid #e7b9c4;
+    outline-offset: 3px;
+}
+
+.footer {
+    margin: 16px 0 0;
+    color: #bd969b;
+    font-size: 12px;
+}
+
+@media (max-width: 390px) {
+    .card {
+        padding-inline: 14px;
+    }
+
+    .scene {
+        height: 360px;
+    }
+
+    .bear-wrap {
+        width: 112%;
+        bottom: -158px;
+    }
+
+    .speech {
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="card">
+
+    <h1>A little visit for you ♡</h1>
+    <p class="intro">Someone has a few things to tell you...</p>
+
+    <section class="scene" id="scene">
+
+        <div class="speech" id="speech" aria-live="polite">
+            Hey, you! ♡
+        </div>
+
+        <!-- TEDDY BEAR -->
+
+        <div class="bear-wrap">
+
+            <svg viewBox="0 0 440 440"
+                 xmlns="http://www.w3.org/2000/svg"
+                 role="img"
+                 aria-label="A soft brown teddy bear holding flowers">
+
+                <defs>
+
+                    <radialGradient id="fur" cx="35%" cy="24%" r="78%">
+                        <stop offset="0" stop-color="#f0cda9"/>
+                        <stop offset=".58" stop-color="#c18d68"/>
+                        <stop offset="1" stop-color="#916044"/>
+                    </radialGradient>
+
+                    <radialGradient id="face" cx="38%" cy="25%" r="80%">
+                        <stop offset="0" stop-color="#f7dfc5"/>
+                        <stop offset="1" stop-color="#d5a783"/>
+                    </radialGradient>
+
+                    <radialGradient id="ear" cx="45%" cy="40%" r="70%">
+                        <stop offset="0" stop-color="#e0a6a0"/>
+                        <stop offset="1" stop-color="#a66e59"/>
+                    </radialGradient>
+
+                    <radialGradient id="paw" cx="40%" cy="25%" r="80%">
+                        <stop offset="0" stop-color="#f3d5b8"/>
+                        <stop offset="1" stop-color="#c18b68"/>
+                    </radialGradient>
+
+                </defs>
+
+                <!-- Body -->
+
+                <ellipse cx="220" cy="357" rx="137" ry="139"
+                    fill="url(#fur)"/>
+
+                <ellipse cx="220" cy="365" rx="79" ry="88"
+                    fill="#e8c6a7" opacity=".9"/>
+
+                <!-- Feet -->
+
+                <ellipse cx="154" cy="398" rx="59" ry="39"
+                    fill="#b9815d"/>
+
+                <ellipse cx="286" cy="398" rx="59" ry="39"
+                    fill="#b9815d"/>
+
+                <ellipse cx="150" cy="400" rx="34" ry="17"
+                    fill="#e4bea0"/>
+
+                <ellipse cx="290" cy="400" rx="34" ry="17"
+                    fill="#e4bea0"/>
+
+                <!-- Left arm -->
+
+                <path d="M128 253 C91 264 82 293 109 321"
+                    fill="none"
+                    stroke="#ae7957"
+                    stroke-width="48"
+                    stroke-linecap="round"/>
+
+                <ellipse cx="109" cy="320" rx="25" ry="24"
+                    fill="url(#paw)"/>
+
+                <!-- Right arm -->
+
+                <g id="giftArm">
+
+                    <path d="M300 253 C333 258 349 279 354 304"
+                        fill="none"
+                        stroke="#ae7957"
+                        stroke-width="48"
+                        stroke-linecap="round"/>
+
+                    <ellipse cx="354" cy="305" rx="25" ry="24"
+                        fill="url(#paw)"/>
+
+                    <ellipse cx="354" cy="305" rx="11" ry="8"
+                        fill="#f1d7bf" opacity=".8"/>
+
+                    <!-- BOUQUET -->
+
+                    <g id="bouquet">
+
+                        <!-- Stems -->
+
+                        <path d="M347 303 Q337 270 332 232
+                                 M352 303 Q354 266 354 228
+                                 M357 302 Q371 270 376 244"
+                            fill="none"
+                            stroke="#668b5d"
+                            stroke-width="4"
+                            stroke-linecap="round"/>
+
+                        <!-- Leaves -->
+
+                        <path d="M340 279 Q317 263 321 250 Q339 254 340 279"
+                            fill="#80a46e"/>
+
+                        <path d="M360 278 Q381 258 390 268 Q379 285 360 278"
+                            fill="#80a46e"/>
+
+                        <path d="M351 288 Q369 280 371 291 Q360 301 351 288"
+                            fill="#729661"/>
+
+                        <!-- Ribbon -->
+
+                        <path d="M342 291 Q352 285 363 290 L365 299
+                                 Q352 304 341 298Z"
+                            fill="#d88c9a"/>
+
+                        <path d="M342 294 Q352 299 364 294"
+                            fill="none"
+                            stroke="#f8d5d8"
+                            stroke-width="2"/>
+
+                        <!-- Pink flower -->
+
+                        <g transform="translate(331 229)">
+
+                            <ellipse cy="-11" rx="7" ry="13"
+                                fill="#e99eae"/>
+
+                            <ellipse cy="11" rx="7" ry="13"
+                                fill="#e99eae"/>
+
+                            <ellipse cx="-11" rx="13" ry="7"
+                                fill="#f1b5c0"/>
+
+                            <ellipse cx="11" rx="13" ry="7"
+                                fill="#f1b5c0"/>
+
+                            <circle r="6" fill="#e8c476"/>
+
+                        </g>
+
+                        <!-- Yellow flower -->
+
+                        <g transform="translate(354 221)">
+
+                            <ellipse cy="-10" rx="6" ry="11"
+                                fill="#f1c96f"/>
+
+                            <ellipse cy="10" rx="6" ry="11"
+                                fill="#f1c96f"/>
+
+                            <ellipse cx="-10" rx="11" ry="6"
+                                fill="#f7d990"/>
+
+                            <ellipse cx="10" rx="11" ry="6"
+                                fill="#f7d990"/>
+
+                            <circle r="5.5" fill="#a9794b"/>
+
+                        </g>
+
+                        <!-- Lavender flower -->
+
+                        <g transform="translate(378 240)">
+
+                            <ellipse cy="-9" rx="6" ry="10"
+                                fill="#b9a2db"/>
+
+                            <ellipse cy="9" rx="6" ry="10"
+                                fill="#b9a2db"/>
+
+                            <ellipse cx="-9" rx="10" ry="6"
+                                fill="#d0bce8"/>
+
+                            <ellipse cx="9" rx="10" ry="6"
+                                fill="#d0bce8"/>
+
+                            <circle r="5" fill="#e9c77a"/>
+
+                        </g>
+
+                    </g>
+                </g>
+
+                <!-- Ears -->
+
+                <circle cx="133" cy="119" r="57"
+                    fill="url(#fur)"/>
+
+                <circle cx="307" cy="119" r="57"
+                    fill="url(#fur)"/>
+
+                <circle cx="134" cy="119" r="31"
+                    fill="url(#ear)"/>
+
+                <circle cx="306" cy="119" r="31"
+                    fill="url(#ear)"/>
+
+                <!-- Head -->
+
+                <ellipse cx="220" cy="190" rx="116" ry="119"
+                    fill="url(#fur)"/>
+
+                <ellipse cx="220" cy="187" rx="94" ry="96"
+                    fill="url(#face)" opacity=".48"/>
+
+                <!-- Eyebrows -->
+
+                <path d="M158 157 Q174 146 190 157"
+                    fill="none"
+                    stroke="#79513c"
+                    stroke-width="4"
+                    stroke-linecap="round"/>
+
+                <path d="M250 157 Q266 146 282 157"
+                    fill="none"
+                    stroke="#79513c"
+                    stroke-width="4"
+                    stroke-linecap="round"/>
+
+                <!-- Eyes -->
+
+                <ellipse cx="176" cy="177" rx="7" ry="10"
+                    fill="#3d2b25"/>
+
+                <ellipse cx="264" cy="177" rx="7" ry="10"
+                    fill="#3d2b25"/>
+
+                <circle cx="178" cy="173" r="2.5" fill="white"/>
+                <circle cx="266" cy="173" r="2.5" fill="white"/>
+
+                <!-- Blush -->
+
+                <ellipse cx="146" cy="207" rx="18" ry="10"
+                    fill="#df9992" opacity=".38"/>
+
+                <ellipse cx="294" cy="207" rx="18" ry="10"
+                    fill="#df9992" opacity=".38"/>
+
+                <!-- Muzzle -->
+
+                <ellipse cx="199" cy="220" rx="31" ry="25"
+                    fill="#f2d8bd"/>
+
+                <ellipse cx="241" cy="220" rx="31" ry="25"
+                    fill="#f2d8bd"/>
+
+                <!-- Nose -->
+
+                <path d="M207 205 Q220 196 233 205
+                         Q232 218 220 219
+                         Q208 218 207 205Z"
+                    fill="#68443a"/>
+
+                <!-- Smile -->
+
+                <path d="M220 219 Q220 239 201 232
+                         M220 219 Q220 239 239 232"
+                    fill="none"
+                    stroke="#765047"
+                    stroke-width="3"
+                    stroke-linecap="round"/>
+
+                <!-- Fur details -->
+
+                <path d="M121 181 Q126 176 131 181
+                         M309 181 Q314 176 319 181"
+                    fill="none"
+                    stroke="#9b6d4d"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    opacity=".6"/>
+
+            </svg>
+
+        </div>
+
+    </section>
+
+    <button class="replay" id="replayButton" type="button">
+        Let teddy say it again ♡
+    </button>
+
+    <p class="footer">
+        A little reminder that you're cared for. 🌷
+    </p>
+
+</main>
+
+<script>
+(function () {
+
+    const scene = document.getElementById("scene");
+    const speech = document.getElementById("speech");
+    const replayButton = document.getElementById("replayButton");
+
+    let timers = [];
+
+    function clearSequence() {
+        timers.forEach(function (timer) {
+            window.clearTimeout(timer);
+        });
+
+        timers = [];
+    }
+
+    function later(callback, delay) {
+        timers.push(window.setTimeout(callback, delay));
+    }
+
+    function say(message) {
+
+        speech.classList.remove("visible");
+
+        later(function () {
+            speech.textContent = message;
+            speech.classList.add("visible");
+        }, 220);
+
+    }
+
+    function replay() {
+
+        clearSequence();
+
+        scene.classList.remove("started", "giving");
+        speech.classList.remove("visible");
+
+        speech.textContent = "Hey, you! ♡";
+
+        // Restart the teddy's entrance animation.
+        void scene.offsetWidth;
+
+        scene.classList.add("started");
+
+        // 1. Teddy pops up.
+
+        later(function () {
+            say("Hey, you! I came to check on you. ♡");
+        }, 1350);
+
+        // 2. Acknowledge her situation.
+
+        later(function () {
+            say("I know you are feeling sick and stressed, especially with your exam tomorrow.");
+        }, 4200);
+
+        // 3. Encourage her.
+
+        later(function () {
+            say("But please do not get demoralized. One difficult day does not undo all the effort you have put in.");
+        }, 7900);
+
+        // 4. Give her confidence.
+
+        later(function () {
+            say("Take a deep breath, trust what you have learned, and take the exam one question at a time.");
+        }, 11900);
+
+        // 5. Final reassurance.
+
+        later(function () {
+            say("It is going to be okay. You can do this, and I believe you will do well tomorrow! ♡");
+        }, 16300);
+
+        // 6. Teddy offers the flowers.
+
+        later(function () {
+
+            say("And these flowers are just for you. Get well soon! 🌷");
+
+            scene.classList.add("giving");
+
+        }, 20700);
+
+    }
+
+    replayButton.addEventListener("click", replay);
+
+    // Start automatically when the page loads.
+    replay();
+
+})();
+</script>
+
+</body>
+</html>
